@@ -19,11 +19,21 @@ INK, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 
 
 def load(results_dir, name):
-    files = sorted(Path(results_dir).glob(f"*/seed*/{name}"))
-    files = [f for f in files if f.parent.parent.name in STYLE]
-    if not files:
-        return pd.DataFrame()
-    return pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    """알고리즘과 시드는 폴더 이름에서 읽는다. CSV에 그 열이 없어도 된다."""
+    frames = []
+    for path in sorted(Path(results_dir).glob(f"*/seed*/{name}")):
+        algorithm, seed = path.parent.parent.name, path.parent.name.removeprefix("seed")
+        if algorithm not in STYLE:
+            continue
+        frame = pd.read_csv(path)
+        frame["algorithm"], frame["seed"] = algorithm, int(seed)
+        # final.csv에 steps, elapsed_sec이 없으면 log.csv의 마지막 줄에서 가져온다.
+        log = path.with_name("log.csv")
+        for column in ("steps", "elapsed_sec"):
+            if column not in frame:
+                frame[column] = pd.read_csv(log)[column].iloc[-1] if log.exists() else float("nan")
+        frames.append(frame)
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
 def curve(log):

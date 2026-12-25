@@ -55,3 +55,16 @@ def test_csv_and_compare(grid, tmp_path, monkeypatch):
     assert table.loc["dqn", "seeds"] == 3
     assert table.loc["dqn", "prevent_mean"] == pytest.approx(mean_prevent(finals), abs=1e-3)
     assert (tmp_path / "summary" / "curves.png").exists()
+
+
+def test_compare_accepts_final_csv_without_id_columns(grid, tmp_path, monkeypatch):
+    """팀 가이드의 뼈대는 evaluate_final 결과를 그대로 저장한다."""
+    policy = chase_policy(grid)
+    finals = evaluate_final(policy)
+    for seed in range(3):
+        append_log("ppo", seed, 1000, evaluate_periodic(policy), 7.5, tmp_path)
+        pd.DataFrame(finals).to_csv(tmp_path / "ppo" / f"seed{seed}" / "final.csv", index=False)
+    monkeypatch.setattr("sys.argv", ["compare", "--results", str(tmp_path)])
+    compare.main()
+    table = pd.read_csv(tmp_path / "summary" / "final_table.csv", index_col=0)
+    assert table.loc["ppo", "seeds"] == 3 and table.loc["ppo", "elapsed_sec_mean"] == 7.5
