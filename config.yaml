@@ -1,0 +1,39 @@
+# 불씨 쟁탈전 환경 설정. v0.1 동결 뒤에는 바꾸지 않는다.
+# 맵: S 주인공 시작, B 봉화대, R 바위(독수리만 통과), P 기둥(둘 다 막힘), . 빈칸
+# 좌표는 (x, y)이고 왼쪽 위가 (0, 0)이다.
+map:
+  - "S.........."
+  - "..........."
+  - "...RR...P.."
+  - ".....P....."
+  - "......RR..B"
+  - "..RR.P....."
+  - "..........."
+  - ".....R.PR.."
+  - "..P.R......"
+  - ".......R..."
+  - "....B......"
+
+max_ticks: 65          # 0.3초 x 65틱 = 약 20초
+eagle_min_dist: 4      # 독수리 시작 칸과 주인공, 봉화대 사이의 최소 맨해튼 거리
+
+reward:
+  catch: 10.0
+  delivered: -10.0
+  timeout: 0.0
+  tick: -0.01          # 매 틱 더한다. 마지막 틱에도 더한다
+
+stand_in:
+  pause: 0.1           # A, B, C 모두: 제자리에 설 확률
+  noise: 0.2           # B: 무작위 방향으로 갈 확률 (멈추지 않았을 때)
+  caution_dist: 3      # C: 이 맨해튼 거리 이내면 독수리를 피한다
+
+tabular:
+  time_bin_ticks: 13   # 남은 시간 구간의 폭
+  time_bins: 5
+
+eval:
+  periodic_episodes: 100
+  periodic_seed: 10000
+  final_episodes_per_stand_in: 300
+  final_seed: 20000
