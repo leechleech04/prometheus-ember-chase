@@ -61,7 +61,7 @@ def main():
     path = Path("results/baselines.csv")
     path.parent.mkdir(exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, ("baseline", *METRICS, "stand_in"))
+        writer = csv.DictWriter(f, ("baseline", *METRICS, "stand_in"), lineterminator="\n")
         writer.writeheader()
         for name, finals in results.items():
             for m in finals:

@@ -67,7 +67,7 @@ def _write(path, columns, rows, append):
     path.parent.mkdir(parents=True, exist_ok=True)
     new = not append or not path.exists()
     with open(path, "a" if append else "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, columns)
+        writer = csv.DictWriter(f, columns, lineterminator="\n")
         if new:
             writer.writeheader()
         for row in rows:
