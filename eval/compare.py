@@ -47,21 +47,23 @@ def final_table(final):
     per_seed = final.groupby(["algorithm", "seed"])["prevent_rate"].mean()
     table = per_seed.groupby("algorithm").agg(["mean", "std", "count"])
     table.columns = ["prevent_mean", "prevent_std", "seeds"]
-    by_stand_in = final.pivot_table(index="algorithm", columns="stand_in", values="prevent_rate")
-    table = table.join(by_stand_in.add_prefix("prevent_"))
+    table["catch_mean"] = final.groupby("algorithm")["catch_rate"].mean()
+    for rate in ("prevent", "catch"):
+        by_stand_in = final.pivot_table(index="algorithm", columns="stand_in", values=f"{rate}_rate")
+        table = table.join(by_stand_in.add_prefix(f"{rate}_"))
     table["elapsed_sec_mean"] = (final.groupby(["algorithm", "seed"])["elapsed_sec"].first()
                                  .groupby("algorithm").mean())
     return table.sort_values("prevent_mean", ascending=False).round(4)
 
 
 def criteria(table, curves):
-    """승자 기준 1~4번의 수치. 학습 속도는 시드 평균 곡선으로 계산한다."""
+    """승자 기준 1~5번의 수치. 학습 속도는 시드 평균 곡선으로 계산한다."""
     target = 0.9 * table["prevent_mean"].max()
     steps = {}
     for algorithm in table.index:
         c = curves[(curves["algorithm"] == algorithm) & (curves["mean"] >= target)]
         steps[algorithm] = c["steps"].min() if len(c) else None
-    out = table[["prevent_mean"]].copy()
+    out = table[["prevent_mean", "catch_mean"]].copy()
     out["steps_to_90pct_of_best"] = pd.Series(steps, dtype="Int64")
     out["prevent_std"] = table["prevent_std"]
     out["elapsed_sec_mean"] = table["elapsed_sec_mean"]

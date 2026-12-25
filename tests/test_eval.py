@@ -54,6 +54,9 @@ def test_csv_and_compare(grid, tmp_path, monkeypatch):
     table = pd.read_csv(tmp_path / "summary" / "final_table.csv", index_col=0)
     assert table.loc["dqn", "seeds"] == 3
     assert table.loc["dqn", "prevent_mean"] == pytest.approx(mean_prevent(finals), abs=1e-3)
+    catch = sum(m["catch_rate"] for m in finals) / 3
+    crit = pd.read_csv(tmp_path / "summary" / "criteria.csv", index_col=0)
+    assert crit.loc["dqn", "catch_mean"] == pytest.approx(catch, abs=1e-3)
     assert (tmp_path / "summary" / "curves.png").exists()
 
 
