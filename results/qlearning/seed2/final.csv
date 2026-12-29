@@ -1,0 +1,4 @@
+algorithm,seed,steps,prevent_rate,catch_rate,delivered_rate,timeout_rate,mean_reward,mean_len,elapsed_sec,stand_in
+qlearning,2,1000000,0.98,0.98,0.02,0.0,9.48123,11.87667,9.07257,A
+qlearning,2,1000000,0.94,0.94,0.06,0.0,8.65173,14.82667,9.07257,B
+qlearning,2,1000000,0.95,0.41333,0.05,0.53667,3.03047,60.28667,9.07257,C
