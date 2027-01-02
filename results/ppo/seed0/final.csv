@@ -1,0 +1,4 @@
+algorithm,seed,steps,prevent_rate,catch_rate,delivered_rate,timeout_rate,mean_reward,mean_len,elapsed_sec,stand_in
+ppo,0,1001472,0.95,0.95,0.05,0.0,8.87747,12.25333,2338.27796,A
+ppo,0,1001472,0.96,0.96,0.04,0.0,9.0357,16.43,2338.27796,B
+ppo,0,1001472,0.62,0.0,0.38,0.62,-4.30223,50.22333,2338.27796,C
